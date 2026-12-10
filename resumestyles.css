@@ -1,0 +1,139 @@
+
+/* Main page styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    color: #222222;
+}
+
+/* Header */
+.header {
+    text-align: center;
+}
+
+/* Resume content */
+.resume-content {
+    max-width: 900px;
+    margin: auto;
+}
+
+/* Experience section */
+.experience-section {
+    padding: 20px;
+}
+
+/* Education section */
+.education-section {
+    padding: 20px;
+}
+
+h1 {
+    color: #003366;
+}
+
+h2 {
+    color: #0066cc;
+}
+
+h3 {
+    color: #444444;
+}
+
+.video-section {
+    text-align: center;
+    padding: 30px;
+    margin: 20px auto;
+    max-width: 900px;
+}
+
+.video-section iframe {
+    max-width: 100%;
+    border: none;
+}
+
+.bootstrap-link {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: blue;
+    font-weight: bold;
+}
+
+
+/* ==============================
+   SNAKE ARCADE SECTION
+   ============================== */
+
+.game-link {
+    background-color: #0b2545;
+    color: white;
+    text-align: center;
+    padding: 35px 25px;
+    margin: 40px auto;
+    max-width: 850px;
+    border-radius: 12px;
+    border: 3px solid #2878d0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+/* Small heading above game title */
+.game-link .game-label {
+    color: #8ec5ff;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
+
+/* Game title */
+.game-link h2 {
+    color: white;
+    font-family: 'Courier New', monospace;
+    font-size: 32px;
+    margin: 10px 0 15px;
+    letter-spacing: 2px;
+}
+
+/* Game description */
+.game-link .game-description {
+    color: #e0eaf5;
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto 25px;
+}
+
+/* Play game button */
+.game-link .game-button {
+    display: inline-block;
+    background-color: #2878d0;
+    color: white;
+    padding: 14px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: background-color 0.2s,
+                transform 0.2s;
+}
+
+/* Button hover effect */
+.game-link .game-button:hover {
+    background-color: #4295f5;
+    transform: translateY(-3px);
+}
+
+/* Instructions underneath button */
+.game-link .game-controls {
+    color: #b8cbe0;
+    font-size: 12px;
+    margin-top: 20px;
+    margin-bottom: 0;
+}
+
+/* Center Tableau visualization */
+.tableauPlaceholder {
+    margin: 30px auto;
+    max-width: 900px;
+    width: 100%;
+}

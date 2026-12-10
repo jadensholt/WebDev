@@ -1,0 +1,1947 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake Arcade | IS 201</title>
+
+<style>
+:root {
+    --bg: #061d3c;
+    --panel: #102d55;
+    --accent: #2878d0;
+    --accent2: #ffffff;
+    --text: #ffffff;
+    --muted: #b7cbe4;
+    --wall: #020c1b;
+    --gold: #ffd24d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(
+        circle at top,
+        var(--panel),
+        var(--bg) 68%
+    );
+    color: var(--text);
+    font-family: Verdana, Arial, sans-serif;
+}
+
+button {
+    cursor: pointer;
+    font: inherit;
+}
+
+a {
+    color: var(--accent2);
+}
+
+.shell {
+    max-width: 1050px;
+    margin: auto;
+    padding: 14px 18px 24px;
+}
+
+.top, .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font: 900 clamp(24px, 4vw, 36px) monospace;
+    letter-spacing: 3px;
+    text-shadow: 4px 4px 0 #0008;
+}
+
+.eyebrow {
+    font: 700 11px monospace;
+    letter-spacing: 3px;
+    color: var(--muted);
+}
+
+.card {
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    box-shadow: 5px 5px 0 #0007;
+    border-radius: 6px;
+    padding: 16px;
+}
+
+.menu {
+    margin-top: 18px;
+}
+
+.section-title {
+    font: 800 17px monospace;
+    letter-spacing: 2px;
+    margin: 0 0 12px;
+}
+
+.sub {
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(145px, 1fr)
+    );
+    gap: 10px;
+}
+
+.choice {
+    background: #0004;
+    border: 2px solid #ffffff35;
+    color: var(--text);
+    border-radius: 5px;
+    padding: 10px;
+    text-align: left;
+    min-height: 60px;
+}
+
+.choice:hover,
+.choice:focus-visible {
+    border-color: var(--accent2);
+}
+
+.choice.active {
+    border-color: var(--accent2);
+    background: var(--accent);
+}
+
+.choice strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.choice small {
+    color: var(--muted);
+}
+
+.swatches {
+    display: flex;
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.swatches i {
+    display: block;
+    width: 20px;
+    height: 14px;
+    border: 1px solid #fff7;
+}
+
+.maps {
+    display: grid;
+    grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+    );
+    gap: 10px;
+}
+
+.map-choice {
+    padding: 9px;
+    text-align: center;
+}
+
+.map-choice canvas {
+    width: 100%;
+    max-width: 125px;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+    display: block;
+    margin: 0 auto 7px;
+}
+
+.primary {
+    border: 2px solid var(--accent2);
+    background: var(--accent);
+    color: white;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 12px 22px;
+    box-shadow: 4px 4px 0 #0008;
+}
+
+.secondary {
+    background: transparent;
+    border: 1px solid var(--accent2);
+    color: var(--text);
+    padding: 8px 12px;
+}
+
+.primary:hover {
+    filter: brightness(1.2);
+}
+
+.choice:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.game {
+    margin-top: 12px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0 auto 12px;
+    max-width: 520px;
+}
+
+.stat {
+    text-align: center;
+    padding: 8px;
+    border: 1px solid var(--accent);
+    background: #0004;
+}
+
+.stat span {
+    display: block;
+    font: 700 10px monospace;
+    color: var(--muted);
+    letter-spacing: 2px;
+}
+
+.stat strong {
+    font: 900 22px monospace;
+}
+
+/*
+   RESPONSIVE GAME BOARD
+
+   The board stays square, but its size is
+   limited by the height of the browser.
+
+   On a typical laptop, it will be around
+   400-450 pixels instead of 640 pixels.
+*/
+
+.board-wrap {
+    position: relative;
+
+    width: min(
+        100%,
+        500px,
+        calc(100vh - 290px)
+    );
+
+    min-width: 250px;
+    aspect-ratio: 1;
+
+    margin: 0 auto;
+
+    border: 4px solid var(--accent2);
+
+    box-shadow:
+        0 0 0 5px var(--accent),
+        7px 7px 0 #0008;
+
+    background: var(--wall);
+}
+
+#board {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: #000b;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    padding: 15px;
+    gap: 10px;
+}
+
+.overlay h2 {
+    font: 900 clamp(22px, 5vw, 38px) monospace;
+    margin: 0;
+    text-shadow: 3px 3px var(--accent);
+}
+
+.overlay p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.game-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 12px 0;
+}
+
+.notice {
+    color: var(--gold);
+    font-weight: bold;
+    min-height: 1.3em;
+}
+
+.footer {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.lock {
+    opacity: 0.65;
+}
+
+@media (max-width: 650px) {
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .maps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .shell {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .stats {
+        gap: 5px;
+    }
+
+    .stat strong {
+        font-size: 18px;
+    }
+
+    .board-wrap {
+        width: min(100%, 420px);
+        min-width: 0;
+    }
+}
+
+@media (max-height: 700px) and (min-width: 651px) {
+    .shell {
+        padding-top: 8px;
+    }
+
+    .game {
+        margin-top: 8px;
+    }
+
+    .board-wrap {
+        width: min(100%, 420px, calc(100vh - 265px));
+    }
+
+    .game-actions {
+        margin-top: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+<header class="top">
+    <div>
+        <div class="eyebrow">
+            RETRO SPORTS EDITION
+        </div>
+
+        <div class="brand">
+            SNAKE ARCADE
+        </div>
+    </div>
+
+    <div class="bar">
+        <a href="tableau.html" class="secondary">
+            Back to Resume
+        </a>
+
+        <button id="mute" class="secondary">
+            Sound: On
+        </button>
+    </div>
+</header>
+
+<main>
+
+<section id="menu" class="menu">
+
+    <p class="sub">
+        Pick your team colors, choose an arena,
+        and chase a new high score.
+        Avoid walls and your own tail!
+    </p>
+
+    <div class="menu-grid">
+
+        <div class="card full">
+            <h2 class="section-title">
+                01 / CHOOSE YOUR THEME
+            </h2>
+
+            <div id="themes" class="options"></div>
+        </div>
+
+        <div class="card full">
+            <h2 class="section-title">
+                02 / CHOOSE YOUR MAP
+            </h2>
+
+            <div id="maps" class="maps"></div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">
+                03 / DIFFICULTY
+            </h2>
+
+            <div id="difficulties" class="options"></div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">
+                04 / SNAKE SKIN
+            </h2>
+
+            <div id="skins" class="options"></div>
+
+            <p class="sub">
+                Unlock skins by scoring 100, 250,
+                and 500 points in a single game.
+            </p>
+        </div>
+
+        <div class="card full bar">
+            <div>
+                <h2 class="section-title">
+                    READY, PLAYER ONE?
+                </h2>
+
+                <div class="sub">
+                    Arrow keys / WASD to steer.
+                    Spacebar to pause.
+                </div>
+
+                <div id="menuBest" class="sub"></div>
+            </div>
+
+            <button id="start" class="primary">
+                START GAME
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="game" class="game hidden">
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>SCORE</span>
+            <strong id="score">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>BEST</span>
+            <strong id="best">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>DIFFICULTY</span>
+            <strong id="mode">NORMAL</strong>
+        </div>
+
+    </div>
+
+    <div class="board-wrap">
+
+        <canvas
+            id="board"
+            width="600"
+            height="600">
+        </canvas>
+
+        <div id="overlay" class="overlay">
+
+            <h2 id="overlayTitle">
+                READY?
+            </h2>
+
+            <p id="overlayText">
+                Press an arrow key or WASD to start.
+            </p>
+
+            <div class="bar">
+
+                <button id="resume" class="primary">
+                    START
+                </button>
+
+                <button
+                    id="retry"
+                    class="secondary hidden">
+                    PLAY AGAIN
+                </button>
+
+                <button
+                    id="overlayMenu"
+                    class="secondary hidden">
+                    CHANGE SETTINGS
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="notice" class="hint notice"></div>
+
+    <div class="game-actions">
+
+        <button id="pause" class="secondary">
+            PAUSE [SPACE]
+        </button>
+
+        <button id="restart" class="secondary">
+            RESTART
+        </button>
+
+        <button id="back" class="secondary">
+            BACK TO MENU
+        </button>
+
+    </div>
+
+    <p class="hint">
+        Regular food +10 |
+        Golden food +50 |
+        Hitting walls or yourself ends the game.
+    </p>
+
+</section>
+
+</main>
+
+<footer class="footer">
+    Created for IS 201 | Snake Arcade
+</footer>
+
+</div>
+
+<script>
+
+// ========================================
+// GAME SETTINGS
+// ========================================
+
+const N = 25;
+const CELL = 24;
+
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+// ========================================
+// SPORTS THEMES
+// ========================================
+
+const THEMES = {
+
+    Cougars: {
+        bg: "#061d3c",
+        panel: "#102d55",
+        accent: "#2878d0",
+        accent2: "#ffffff",
+        snake: "#2878d0",
+        food: "#ff7474",
+        wall: "#020c1b",
+        muted: "#b7cbe4",
+        swatches: [
+            "#061d3c",
+            "#2878d0",
+            "#ffffff"
+        ]
+    },
+
+    Jazz: {
+        bg: "#24133c",
+        panel: "#382050",
+        accent: "#8952c7",
+        accent2: "#57c6ff",
+        snake: "#b38af0",
+        food: "#57c6ff",
+        wall: "#11091d",
+        muted: "#d5bfe8",
+        swatches: [
+            "#24133c",
+            "#8952c7",
+            "#57c6ff"
+        ]
+    },
+
+    Seahawks: {
+        bg: "#091e31",
+        panel: "#17334a",
+        accent: "#69be28",
+        accent2: "#ffffff",
+        snake: "#69be28",
+        food: "#ffffff",
+        wall: "#04111f",
+        muted: "#c5d6e0",
+        swatches: [
+            "#091e31",
+            "#69be28",
+            "#ffffff"
+        ]
+    },
+
+    USA: {
+        bg: "#102b58",
+        panel: "#1c4078",
+        accent: "#e33d48",
+        accent2: "#ffffff",
+        snake: "#e33d48",
+        food: "#ffffff",
+        wall: "#06142b",
+        muted: "#d5e2f3",
+        swatches: [
+            "#102b58",
+            "#e33d48",
+            "#ffffff"
+        ]
+    }
+
+};
+
+// ========================================
+// FOUR MAP SHAPES
+// ========================================
+
+const MAPS = {
+
+    Classic: (x, y) => true,
+
+    Cross: (x, y) =>
+        (x >= 8 && x <= 16) ||
+        (y >= 8 && y <= 16),
+
+    Donut: (x, y) =>
+        !(
+            x >= 8 && x <= 16 &&
+            y >= 8 && y <= 16
+        ),
+
+    Maze: (x, y) =>
+        !(
+            (x === 5 && y >= 0 && y <= 19) ||
+            (x === 10 && y >= 5 && y <= 24) ||
+            (x === 15 && y >= 0 && y <= 19) ||
+            (x === 20 && y >= 5 && y <= 24) ||
+
+            (y === 7 && x >= 6 && x <= 8) ||
+            (y === 17 && x >= 11 && x <= 13) ||
+            (y === 12 && x >= 16 && x <= 18)
+        )
+
+};
+
+// ========================================
+// DIFFICULTY LEVELS
+// ========================================
+
+const DIFFICULTIES = {
+    Easy: 200,
+    Normal: 125,
+    Hard: 83
+};
+
+// ========================================
+// SNAKE SKINS
+// ========================================
+
+const SKINS = [
+    {
+        id: "classic",
+        label: "Team Classic",
+        need: 0
+    },
+    {
+        id: "alternate",
+        label: "Alternate",
+        need: 0
+    },
+    {
+        id: "gold",
+        label: "Gold",
+        need: 100
+    },
+    {
+        id: "rainbow",
+        label: "Rainbow",
+        need: 250
+    },
+    {
+        id: "champion",
+        label: "Pixel Champion",
+        need: 500
+    }
+];
+
+// ========================================
+// SAVED PROGRESS
+// ========================================
+
+const STORAGE_KEY = "is201-snake-arcade-v1";
+
+let saved = {};
+
+try {
+    saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "{}"
+    );
+} catch (error) {
+    saved = {};
+}
+
+let settings = {
+    theme: THEMES[saved.theme]
+        ? saved.theme
+        : "Cougars",
+
+    map: MAPS[saved.map]
+        ? saved.map
+        : "Classic",
+
+    difficulty: DIFFICULTIES[saved.difficulty]
+        ? saved.difficulty
+        : "Normal",
+
+    skin: "classic"
+};
+
+let unlocked = new Set([
+    "classic",
+    "alternate",
+    ...(Array.isArray(saved.unlocked)
+        ? saved.unlocked
+        : [])
+]);
+
+let records = saved.records || {};
+let muted = !!saved.muted;
+
+// ========================================
+// GAME VARIABLES
+// ========================================
+
+let snake = [];
+
+let direction = {
+    x: 1,
+    y: 0
+};
+
+let pending = [];
+
+let food = null;
+let goldenFood = null;
+
+let score = 0;
+let steps = 0;
+
+let phase = "menu";
+let timer = null;
+let audio = null;
+
+// ========================================
+// SAVE PROGRESS
+// ========================================
+
+function saveProgress() {
+
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+                theme: settings.theme,
+                map: settings.map,
+                difficulty: settings.difficulty,
+                unlocked: [...unlocked],
+                records: records,
+                muted: muted
+            })
+        );
+    } catch (error) {}
+
+}
+
+// ========================================
+// APPLY SPORTS THEME
+// ========================================
+
+function applyTheme() {
+
+    const t = THEMES[settings.theme];
+
+    const colors = {
+        bg: t.bg,
+        panel: t.panel,
+        accent: t.accent,
+        accent2: t.accent2,
+        text: "#ffffff",
+        muted: t.muted,
+        wall: t.wall,
+        gold: "#ffd24d"
+    };
+
+    for (const [key, value] of Object.entries(colors)) {
+        document.documentElement.style.setProperty(
+            "--" + key,
+            value
+        );
+    }
+
+}
+
+// ========================================
+// HIGH SCORES
+// ========================================
+
+function recordKey() {
+    return settings.map + "|" + settings.difficulty;
+}
+
+function bestScore() {
+    return Number(records[recordKey()] || 0);
+}
+
+// ========================================
+// BUILD MAIN MENU
+// ========================================
+
+function renderMenu() {
+
+    applyTheme();
+
+    $("mute").textContent = muted
+        ? "Sound: Off"
+        : "Sound: On";
+
+    // Theme buttons
+    $("themes").innerHTML =
+        Object.entries(THEMES).map(([name, t]) => `
+            <button
+                class="choice
+                ${settings.theme === name ? "active" : ""}"
+                data-theme="${name}">
+
+                <strong>${name}</strong>
+                <small>Full arcade theme</small>
+
+                <span class="swatches">
+                    ${t.swatches.map(c =>
+                        `<i style="background:${c}"></i>`
+                    ).join("")}
+                </span>
+
+            </button>
+        `).join("");
+
+    // Map buttons
+    $("maps").innerHTML =
+        Object.keys(MAPS).map(name => `
+            <button
+                class="choice map-choice
+                ${settings.map === name ? "active" : ""}"
+                data-map="${name}">
+
+                <canvas
+                    width="150"
+                    height="150"
+                    data-preview="${name}">
+                </canvas>
+
+                <strong>${name}</strong>
+
+            </button>
+        `).join("");
+
+    // Difficulty buttons
+    $("difficulties").innerHTML =
+        Object.entries(DIFFICULTIES).map(([name, ms]) => `
+            <button
+                class="choice
+                ${settings.difficulty === name ? "active" : ""}"
+                data-difficulty="${name}">
+
+                <strong>${name}</strong>
+                <small>
+                    ${Math.round(1000 / ms)} steps/sec
+                </small>
+
+            </button>
+        `).join("");
+
+    if (!unlocked.has(settings.skin)) {
+        settings.skin = "classic";
+    }
+
+    // Skin buttons
+    $("skins").innerHTML =
+        SKINS.map(s => `
+            <button
+                class="choice
+                ${settings.skin === s.id ? "active" : ""}
+                ${!unlocked.has(s.id) ? "lock" : ""}"
+                data-skin="${s.id}"
+                ${!unlocked.has(s.id) ? "disabled" : ""}>
+
+                <strong>${s.label}</strong>
+
+                <small>
+                    ${unlocked.has(s.id)
+                        ? "Available"
+                        : "Score " + s.need + " to unlock"}
+                </small>
+
+            </button>
+        `).join("");
+
+    $("menuBest").textContent =
+        `Best on ${settings.map} / ${settings.difficulty}: ${bestScore()}`;
+
+    // Draw map previews
+    document.querySelectorAll("[data-preview]").forEach(c => {
+
+        const map = MAPS[c.dataset.preview];
+        const preview = c.getContext("2d");
+
+        for (let y = 0; y < N; y++) {
+            for (let x = 0; x < N; x++) {
+
+                preview.fillStyle = map(x, y)
+                    ? THEMES[settings.theme].panel
+                    : THEMES[settings.theme].wall;
+
+                preview.fillRect(
+                    x * 6,
+                    y * 6,
+                    5.6,
+                    5.6
+                );
+
+            }
+        }
+
+    });
+
+}
+
+// ========================================
+// MENU CLICK HANDLING
+// ========================================
+
+$("menu").addEventListener("click", event => {
+
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    for (const key of [
+        "theme",
+        "map",
+        "difficulty",
+        "skin"
+    ]) {
+
+        if (button.dataset[key]) {
+
+            settings[key] = button.dataset[key];
+
+            saveProgress();
+            renderMenu();
+
+            break;
+        }
+
+    }
+
+});
+
+// ========================================
+// MAP LOGIC
+// ========================================
+
+function playable(x, y) {
+
+    return (
+        x >= 0 &&
+        x < N &&
+        y >= 0 &&
+        y < N &&
+        MAPS[settings.map](x, y)
+    );
+
+}
+
+function same(a, b) {
+
+    return (
+        a &&
+        b &&
+        a.x === b.x &&
+        a.y === b.y
+    );
+
+}
+
+// ========================================
+// AVAILABLE FOOD CELLS
+// ========================================
+
+function availableCells() {
+
+    const occupied = new Set(
+        snake.map(p => p.x + "," + p.y)
+    );
+
+    if (food) {
+        occupied.add(food.x + "," + food.y);
+    }
+
+    if (goldenFood) {
+        occupied.add(
+            goldenFood.x + "," + goldenFood.y
+        );
+    }
+
+    const cells = [];
+
+    for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+
+            if (
+                playable(x, y) &&
+                !occupied.has(x + "," + y)
+            ) {
+                cells.push({ x, y });
+            }
+
+        }
+    }
+
+    return cells;
+
+}
+
+// ========================================
+// REACHABLE FOOD CELLS
+// ========================================
+
+function reachableCells() {
+
+    const open = availableCells();
+
+    const allowed = new Set(
+        open.map(p => p.x + "," + p.y)
+    );
+
+    const start = snake[0];
+
+    const queue = [start];
+
+    const seen = new Set([
+        start.x + "," + start.y
+    ]);
+
+    const directions = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1]
+    ];
+
+    for (let i = 0; i < queue.length; i++) {
+
+        const p = queue[i];
+
+        for (const [dx, dy] of directions) {
+
+            const x = p.x + dx;
+            const y = p.y + dy;
+            const key = x + "," + y;
+
+            if (
+                allowed.has(key) &&
+                !seen.has(key)
+            ) {
+
+                seen.add(key);
+                queue.push({ x, y });
+
+            }
+
+        }
+
+    }
+
+    return queue.slice(1);
+
+}
+
+function spawnFood() {
+
+    const cells = reachableCells();
+
+    if (cells.length === 0) {
+        return null;
+    }
+
+    return cells[
+        Math.floor(Math.random() * cells.length)
+    ];
+
+}
+
+// ========================================
+// SAFE STARTING POSITION
+// ========================================
+
+function initialSnake() {
+
+    const options = [];
+
+    const directions = [
+        { x: 1, y: 0 },
+        { x: -1, y: 0 },
+        { x: 0, y: 1 },
+        { x: 0, y: -1 }
+    ];
+
+    for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+
+            for (const d of directions) {
+
+                const fits = Array.from(
+                    { length: 5 },
+                    (_, i) => ({
+                        x: x - d.x * i,
+                        y: y - d.y * i
+                    })
+                ).every(p =>
+                    playable(p.x, p.y)
+                );
+
+                if (
+                    fits &&
+                    playable(
+                        x + d.x,
+                        y + d.y
+                    )
+                ) {
+
+                    options.push({
+                        x,
+                        y,
+                        d,
+                        dist:
+                            Math.abs(x - 12) +
+                            Math.abs(y - 12)
+                    });
+
+                }
+
+            }
+
+        }
+    }
+
+    options.sort(
+        (a, b) => a.dist - b.dist
+    );
+
+    return options[
+        Math.floor(
+            Math.random() *
+            Math.min(10, options.length)
+        )
+    ] || null;
+
+}
+
+// ========================================
+// RESET GAME
+// ========================================
+
+function resetGame() {
+
+    clearInterval(timer);
+    timer = null;
+
+    const start = initialSnake();
+
+    if (!start) {
+        alert("Unable to start on this map.");
+        return;
+    }
+
+    snake = Array.from(
+        { length: 4 },
+        (_, i) => ({
+            x: start.x - start.d.x * i,
+            y: start.y - start.d.y * i
+        })
+    );
+
+    direction = { ...start.d };
+    pending = [];
+
+    score = 0;
+    steps = 0;
+
+    food = null;
+    goldenFood = null;
+
+    food = spawnFood();
+
+    phase = "ready";
+
+    $("score").textContent = score;
+    $("best").textContent = bestScore();
+
+    $("mode").textContent =
+        settings.difficulty.toUpperCase();
+
+    $("notice").textContent = "";
+
+    showOverlay(
+        "READY?",
+        "Press an arrow key or WASD to start.",
+        true,
+        false
+    );
+
+    draw();
+
+}
+
+// ========================================
+// OVERLAY
+// ========================================
+
+function showOverlay(
+    title,
+    message,
+    showStart,
+    finished
+) {
+
+    $("overlay").classList.remove("hidden");
+
+    $("overlayTitle").textContent = title;
+    $("overlayText").textContent = message;
+
+    $("resume").classList.toggle(
+        "hidden",
+        !showStart
+    );
+
+    $("resume").textContent =
+        phase === "paused"
+            ? "RESUME"
+            : "START";
+
+    $("retry").classList.toggle(
+        "hidden",
+        !finished
+    );
+
+    $("overlayMenu").classList.toggle(
+        "hidden",
+        !finished
+    );
+
+}
+
+// ========================================
+// BEGIN GAME
+// ========================================
+
+function begin() {
+
+    if (
+        phase !== "ready" &&
+        phase !== "paused"
+    ) {
+        return;
+    }
+
+    phase = "playing";
+
+    $("overlay").classList.add("hidden");
+
+    clearInterval(timer);
+
+    timer = setInterval(
+        tick,
+        DIFFICULTIES[settings.difficulty]
+    );
+
+    $("pause").textContent =
+        "PAUSE [SPACE]";
+
+}
+
+// ========================================
+// PAUSE GAME
+// ========================================
+
+function pauseGame() {
+
+    if (phase === "playing") {
+
+        clearInterval(timer);
+        timer = null;
+
+        phase = "paused";
+
+        showOverlay(
+            "PAUSED",
+            "Press Space to resume.",
+            true,
+            false
+        );
+
+        $("pause").textContent =
+            "RESUME [SPACE]";
+
+    } else if (
+        phase === "paused" ||
+        phase === "ready"
+    ) {
+
+        begin();
+
+    }
+
+}
+
+// ========================================
+// SOUND EFFECTS
+// ========================================
+
+function playSound(
+    frequency,
+    duration = 0.08,
+    type = "square"
+) {
+
+    if (muted) return;
+
+    try {
+
+        audio = audio || new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+
+        if (audio.state === "suspended") {
+            audio.resume();
+        }
+
+        const oscillator =
+            audio.createOscillator();
+
+        const gain =
+            audio.createGain();
+
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(
+            0.055,
+            audio.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audio.currentTime + duration
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+
+        oscillator.start();
+
+        oscillator.stop(
+            audio.currentTime + duration
+        );
+
+    } catch (error) {}
+
+}
+
+// ========================================
+// SKIN UNLOCKS
+// ========================================
+
+function checkUnlocks() {
+
+    for (const skin of SKINS) {
+
+        if (
+            score >= skin.need &&
+            !unlocked.has(skin.id)
+        ) {
+
+            unlocked.add(skin.id);
+
+            $("notice").textContent =
+                "UNLOCKED: " +
+                skin.label +
+                "!";
+
+            playSound(700, 0.18);
+            saveProgress();
+
+        }
+
+    }
+
+}
+
+// ========================================
+// END GAME
+// ========================================
+
+function endGame(won = false) {
+
+    clearInterval(timer);
+    timer = null;
+
+    phase = "over";
+
+    if (score > bestScore()) {
+
+        records[recordKey()] = score;
+        saveProgress();
+
+    }
+
+    $("best").textContent = bestScore();
+
+    playSound(
+        won ? 750 : 130,
+        0.25,
+        "sawtooth"
+    );
+
+    showOverlay(
+        won ? "YOU WIN!" : "GAME OVER",
+        `Score: ${score} | Best: ${bestScore()}`,
+        false,
+        true
+    );
+
+    draw();
+
+}
+
+// ========================================
+// MAIN GAME LOOP
+// ========================================
+
+function tick() {
+
+    if (phase !== "playing") return;
+
+    if (pending.length) {
+        direction = pending.shift();
+    }
+
+    const head = {
+        x: snake[0].x + direction.x,
+        y: snake[0].y + direction.y
+    };
+
+    const regular = same(head, food);
+    const bonus = same(head, goldenFood);
+
+    const growing = regular || bonus;
+
+    if (!playable(head.x, head.y)) {
+        endGame();
+        return;
+    }
+
+    const body = growing
+        ? snake
+        : snake.slice(0, -1);
+
+    if (
+        body.some(p => same(p, head))
+    ) {
+        endGame();
+        return;
+    }
+
+    snake.unshift(head);
+
+    if (!growing) {
+        snake.pop();
+    }
+
+    steps++;
+
+    // Regular food
+    if (regular) {
+
+        score += 10;
+        food = null;
+
+        playSound(440);
+        checkUnlocks();
+
+        food = spawnFood();
+
+        if (!food && !goldenFood) {
+            endGame(true);
+            return;
+        }
+
+    }
+
+    // Golden food
+    if (bonus) {
+
+        score += 50;
+        goldenFood = null;
+
+        playSound(880, 0.15);
+        checkUnlocks();
+
+        if (!food) {
+            food = spawnFood();
+        }
+
+        if (!food) {
+            endGame(true);
+            return;
+        }
+
+    }
+
+    // Golden food stays until eaten
+    if (
+        !goldenFood &&
+        steps % 35 === 0 &&
+        Math.random() < 0.7
+    ) {
+
+        goldenFood = spawnFood();
+
+    }
+
+    // Update high score
+    if (score > bestScore()) {
+
+        records[recordKey()] = score;
+        saveProgress();
+
+    }
+
+    $("score").textContent = score;
+    $("best").textContent = bestScore();
+
+    draw();
+
+}
+
+// ========================================
+// SNAKE COLORS
+// ========================================
+
+function snakeColor(index) {
+
+    const t = THEMES[settings.theme];
+
+    if (settings.skin === "alternate") {
+        return t.accent2;
+    }
+
+    if (settings.skin === "gold") {
+        return "#ffd24d";
+    }
+
+    if (settings.skin === "rainbow") {
+
+        const colors = [
+            "#ff5252",
+            "#ffb142",
+            "#ffe66d",
+            "#66dc88",
+            "#51bfff",
+            "#b67aff"
+        ];
+
+        return colors[index % colors.length];
+
+    }
+
+    if (settings.skin === "champion") {
+
+        return index % 2
+            ? t.accent2
+            : "#ffd24d";
+
+    }
+
+    return t.snake;
+
+}
+
+// ========================================
+// DRAW GAME
+// ========================================
+
+function draw() {
+
+    const t = THEMES[settings.theme];
+
+    ctx.fillStyle = t.wall;
+
+    ctx.fillRect(
+        0,
+        0,
+        600,
+        600
+    );
+
+    // Draw map
+    for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+
+            ctx.fillStyle = playable(x, y)
+                ? t.panel
+                : t.wall;
+
+            ctx.fillRect(
+                x * CELL + 1,
+                y * CELL + 1,
+                CELL - 2,
+                CELL - 2
+            );
+
+        }
+    }
+
+    // Regular food
+    if (food) {
+
+        ctx.fillStyle = t.food;
+
+        ctx.fillRect(
+            food.x * CELL + 5,
+            food.y * CELL + 5,
+            CELL - 10,
+            CELL - 10
+        );
+
+    }
+
+    // Golden food
+    if (goldenFood) {
+
+        ctx.fillStyle = "#ffd24d";
+
+        ctx.fillRect(
+            goldenFood.x * CELL + 3,
+            goldenFood.y * CELL + 3,
+            CELL - 6,
+            CELL - 6
+        );
+
+    }
+
+    // Draw snake
+    snake.forEach((part, index) => {
+
+        ctx.fillStyle = snakeColor(index);
+
+        ctx.fillRect(
+            part.x * CELL + 2,
+            part.y * CELL + 2,
+            CELL - 4,
+            CELL - 4
+        );
+
+        // Eyes on snake head
+        if (index === 0) {
+
+            ctx.fillStyle = "#06111c";
+
+            const eyeX = direction.y
+                ? 6
+                : direction.x > 0
+                    ? 14
+                    : 6;
+
+            const eyeY = direction.x
+                ? 6
+                : direction.y > 0
+                    ? 14
+                    : 6;
+
+            ctx.fillRect(
+                part.x * CELL + eyeX,
+                part.y * CELL + eyeY,
+                4,
+                4
+            );
+
+            ctx.fillRect(
+                part.x * CELL +
+                    (direction.y ? 14 : eyeX),
+
+                part.y * CELL +
+                    (direction.x ? 14 : eyeY),
+
+                4,
+                4
+            );
+
+        }
+
+    });
+
+}
+
+// ========================================
+// START GAME
+// ========================================
+
+function startGame() {
+
+    applyTheme();
+
+    $("menu").classList.add("hidden");
+    $("game").classList.remove("hidden");
+
+    resetGame();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+// ========================================
+// RETURN TO MENU
+// ========================================
+
+function returnToMenu() {
+
+    clearInterval(timer);
+    timer = null;
+
+    phase = "menu";
+
+    $("game").classList.add("hidden");
+    $("menu").classList.remove("hidden");
+
+    renderMenu();
+
+}
+
+// ========================================
+// KEYBOARD CONTROLS
+// ========================================
+
+function handleDirection(newDirection) {
+
+    if (
+        phase === "menu" ||
+        phase === "over"
+    ) {
+        return;
+    }
+
+    if (phase === "paused") return;
+
+    const previous = pending.length
+        ? pending[pending.length - 1]
+        : direction;
+
+    // Prevent reversing
+    if (
+        newDirection.x === -previous.x &&
+        newDirection.y === -previous.y
+    ) {
+        return;
+    }
+
+    if (
+        newDirection.x === previous.x &&
+        newDirection.y === previous.y
+    ) {
+        return;
+    }
+
+    if (pending.length >= 2) return;
+
+    pending.push(newDirection);
+
+    if (phase === "ready") {
+        begin();
+    }
+
+}
+
+window.addEventListener("keydown", event => {
+
+    const directions = {
+
+        ArrowUp: { x: 0, y: -1 },
+        w: { x: 0, y: -1 },
+
+        ArrowDown: { x: 0, y: 1 },
+        s: { x: 0, y: 1 },
+
+        ArrowLeft: { x: -1, y: 0 },
+        a: { x: -1, y: 0 },
+
+        ArrowRight: { x: 1, y: 0 },
+        d: { x: 1, y: 0 }
+
+    };
+
+    if (
+        directions[event.key] ||
+        event.code === "Space"
+    ) {
+
+        if (phase !== "menu") {
+            event.preventDefault();
+        }
+
+        if (event.code === "Space") {
+
+            if (
+                phase !== "menu" &&
+                phase !== "over"
+            ) {
+                pauseGame();
+            }
+
+        } else {
+
+            handleDirection(
+                directions[event.key]
+            );
+
+        }
+
+    }
+
+});
+
+// ========================================
+// BUTTON CONTROLS
+// ========================================
+
+$("start").onclick = startGame;
+
+$("resume").onclick = begin;
+
+$("pause").onclick = pauseGame;
+
+$("retry").onclick = resetGame;
+
+$("restart").onclick = resetGame;
+
+$("back").onclick = returnToMenu;
+
+$("overlayMenu").onclick = returnToMenu;
+
+$("mute").onclick = () => {
+
+    muted = !muted;
+
+    saveProgress();
+
+    $("mute").textContent = muted
+        ? "Sound: Off"
+        : "Sound: On";
+
+    if (!muted) {
+        playSound(550);
+    }
+
+};
+
+// ========================================
+// INITIALIZE
+// ========================================
+
+renderMenu();
+
+</script>
+
+</body>
+</html>
